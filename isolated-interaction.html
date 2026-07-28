@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Y-07 · 单体互动</title>
+  <style>
+    :root{--ink:#151515;--soft:#777;--line:#dedede;--acid:#c9d83e}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#fff;color:var(--ink);font-family:Inter,"Microsoft YaHei",system-ui,sans-serif}.app{width:min(1320px,100%);min-height:100vh;margin:auto;display:grid;grid-template-rows:auto 1fr auto;padding:24px 34px}.top,.bottom{display:flex;justify-content:space-between;align-items:center;font:11px ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase}.top{border-bottom:1px solid var(--line);padding-bottom:17px}.top b{color:#8c9a16}.bottom{border-top:1px solid var(--line);padding-top:17px;color:var(--soft)}.main{display:grid;grid-template-columns:1fr 280px;min-height:0}.stage{position:relative;display:grid;place-items:center;overflow:hidden;cursor:pointer}.stage:before{content:"CLICK TO INTERACT";position:absolute;top:28px;left:30px;color:#a0a0a0;font:10px ui-monospace,monospace;letter-spacing:.14em}.subject{position:relative;width:min(100%,560px);height:min(72vh,720px);display:grid;place-items:end center}.subject img{max-width:100%;max-height:100%;display:block;object-fit:contain;object-position:center bottom;mix-blend-mode:multiply;filter:contrast(1.03) saturate(.88);transition:opacity .22s ease,transform .25s ease}.subject.react img{animation:impact .48s cubic-bezier(.2,.9,.2,1)}.ripple{position:absolute;width:50px;height:50px;margin:-25px;border:1px solid #444;border-radius:50%;pointer-events:none;animation:ripple .75s ease-out forwards}.panel{border-left:1px solid var(--line);padding:40px 0 30px 30px;display:flex;flex-direction:column}.panel h1{font-size:42px;line-height:.93;letter-spacing:-.08em;margin:0 0 18px}.panel h1 span{display:block;color:#a3ad26}.panel p{font-size:13px;line-height:1.75;color:#505050;margin:0}.signal{margin-top:35px;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font:11px/2 ui-monospace,monospace;color:#777}.signal b{color:var(--ink);font-weight:600}.reaction{margin-top:auto}.reaction small{display:block;margin-bottom:8px;color:#999;font:10px ui-monospace,monospace;letter-spacing:.12em}.reaction strong{display:block;min-height:76px;font-size:21px;line-height:1.15;letter-spacing:-.04em}.reaction button{margin-top:20px;width:100%;border:1px solid var(--ink);background:var(--ink);color:#fff;padding:13px 12px;font:600 12px Inter,"Microsoft YaHei",sans-serif;cursor:pointer;transition:.15s}.reaction button:hover{background:var(--acid);border-color:var(--acid);color:#1c1d10}.steps{position:absolute;bottom:32px;left:30px;display:flex;gap:7px}.steps i{width:18px;height:3px;background:#ddd}.steps i.active{background:var(--ink)}@keyframes impact{20%{transform:scale(1.04) rotate(-1.4deg)}65%{transform:scale(.98) rotate(.9deg)}}@keyframes ripple{to{opacity:0;transform:scale(9)}}@media(max-width:760px){.app{padding:17px}.main{grid-template-columns:1fr}.panel{border-left:0;border-top:1px solid var(--line);padding:22px 0;min-height:260px}.panel h1{font-size:34px}.stage{height:65vh;min-height:440px}.subject{height:60vh}.steps{bottom:15px;left:16px}.stage:before{top:17px;left:17px}.bottom{font-size:9px}.reaction{margin-top:22px}.reaction button{margin-top:12px}}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="top"><span>单体观察 / Y–07</span><span>状态：<b id="status">静止</b></span></header>
+    <section class="main">
+      <section class="stage" id="stage" aria-label="点击角色互动"><div class="subject" id="subject"><img id="creature" src="realistic-assets/stance.jpg" alt="黄色生物站立姿态"/></div><div class="steps" id="steps"><i class="active"></i><i></i><i></i><i></i></div></section>
+      <aside class="panel"><div><h1>别盯着它。<span>点一下。</span></h1><p>这里没有场景，也没有观察者。只有它，和一次不知道会发生什么的触碰。</p></div><div class="signal">观测模式：<b>ISOLATED</b><br/>背景通道：<b>OFFLINE</b><br/>当前反应：<b id="code">IDLE–00</b></div><div class="reaction"><small>REACTION LOG</small><strong id="message">“它正在保持沉默。”</strong><button id="trigger">触发一次反应</button></div></aside>
+    </section>
+    <footer class="bottom"><span>点击角色或按钮触发互动</span><span>原始观测素材 · 本地加载</span></footer>
+  </main>
+  <script>
+    const stage=document.querySelector('#stage'),subject=document.querySelector('#subject'),creature=document.querySelector('#creature'),status=document.querySelector('#status'),code=document.querySelector('#code'),message=document.querySelector('#message'),steps=[...document.querySelectorAll('#steps i')];let interaction=0;
+    const reactions=[
+      {image:'stance.jpg',alt:'黄色生物低重心姿态',state:'警觉',id:'STANCE–01',text:'“它把重心压低了，但没有向前。”'},
+      {image:'walk.jpg',alt:'黄色生物行走姿态',state:'移动',id:'WALK–02',text:'“它正在离开，又像是在绕回来。”'},
+      {image:'laugh.jpg',alt:'黄色生物大笑姿态',state:'不稳定',id:'RESPONSE–03',text:'“空气里出现了不该存在的笑声。”'},
+      {image:'toga.jpg',alt:'黄色生物披着白色衣物',state:'未知',id:'ARCHIVE–04',text:'“记录发生偏移：它不属于这段影像。”'}
+    ];
+    function interact(event){const reaction=reactions[interaction%reactions.length];interaction++;subject.classList.remove('react');void subject.offsetWidth;subject.classList.add('react');creature.style.opacity='0';setTimeout(()=>{creature.src='realistic-assets/'+reaction.image;creature.alt=reaction.alt;creature.style.opacity='1';status.textContent=reaction.state;code.textContent=reaction.id;message.textContent=reaction.text;steps.forEach((step,index)=>step.classList.toggle('active',index===(interaction-1)%steps.length))},120);if(event&&stage.contains(event.target)){const circle=document.createElement('i');circle.className='ripple';circle.style.left=event.clientX-stage.getBoundingClientRect().left+'px';circle.style.top=event.clientY-stage.getBoundingClientRect().top+'px';stage.append(circle);setTimeout(()=>circle.remove(),750)}}
+    stage.addEventListener('click',interact);document.querySelector('#trigger').addEventListener('click',interact);
+  </script>
+</body>
+</html>
